@@ -150,11 +150,9 @@ class ActivityLocalDataSource {
     );
   }
 
+  /// Inserts any default activity that is missing, so existing users also get new rows.
   Future<void> seedDefaultsIfEmpty() async {
     final db = await dbHelper.database;
-    final count =
-        Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM activities')) ?? 0;
-    if (count > 0) return;
 
     for (final a in defaultActivities) {
       await db.insert(
@@ -167,6 +165,7 @@ class ActivityLocalDataSource {
           iconPath: a.iconPath,
           route: a.route,
         ).toMap(),
+        conflictAlgorithm: ConflictAlgorithm.ignore,
       );
     }
   }

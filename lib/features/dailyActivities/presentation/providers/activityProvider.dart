@@ -68,9 +68,12 @@ class ActivityProvider extends ChangeNotifier {
   Future<void> seedIfEmpty() async {
     await loadActivities();
 
-    if (activities.isNotEmpty) return;
+    // Add any default that is missing, so existing users also get new rows.
+    final have = activities.map((a) => a.id).toSet();
+    final missing = defaultActivities.where((a) => !have.contains(a.id)).toList();
+    if (missing.isEmpty) return;
 
-    for (final activity in defaultActivities) {
+    for (final activity in missing) {
       await addActivity(activity);
     }
 

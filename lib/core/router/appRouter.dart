@@ -18,6 +18,7 @@ import 'package:wellmate/features/dailyActivities/presentation/pages/hydrationAc
 import 'package:wellmate/features/dailyActivities/presentation/pages/morningIntentionsActivityPage.dart';
 import 'package:wellmate/features/dailyActivities/presentation/pages/movementActivityPage.dart';
 import 'package:wellmate/features/dailyActivities/presentation/pages/stretchActivityPage.dart';
+import '../../features/gentleMovement/gentleMovementHubPage.dart';
 
 import 'package:wellmate/features/language/presentation/languagePage.dart';
 
@@ -139,6 +140,7 @@ class AppRouter {
           '/morning-intentions',
           '/evening-close',
           '/stretch',
+          '/gentle-movement',
           '/forgot-password',
         ];
 
@@ -286,6 +288,11 @@ class AppRouter {
         path: '/stretch',
         builder: (context, state) =>
             StretchActivityPage(),
+      ),
+
+      GoRoute(
+        path: '/gentle-movement',
+        builder: (context, state) => const GentleMovementHubPage(),
       ),
 
       GoRoute(

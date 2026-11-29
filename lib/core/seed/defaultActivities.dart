@@ -65,5 +65,13 @@ final List<Activity> defaultActivities = [
       route: '/stretch',
       isActive: true
   ),
+  Activity(
+      id: 9,
+      title: "gentle_movement",
+      duration: "2",
+      iconPath: "gentle",
+      route: '/gentle-movement',
+      isActive: true
+  ),
 
 ];

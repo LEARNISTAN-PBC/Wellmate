@@ -20,6 +20,8 @@ String getActivityTitle(String key, AppLocalizations loc) {
       return loc.eveningCloseActivity;
     case "stretch":
       return loc.stretchActivity;
+    case "gentle_movement":
+      return loc.gmTitle;
     default:
       return key;
   }

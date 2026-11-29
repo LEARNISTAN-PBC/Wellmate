@@ -24,6 +24,8 @@ IconData getIcon(String key) {
       return Icons.nightlight;
     case 'stretch':
       return Icons.sports_gymnastics;
+    case 'gentle':
+      return Icons.chair_alt_outlined;
     default:
       return Icons.circle;
   }
