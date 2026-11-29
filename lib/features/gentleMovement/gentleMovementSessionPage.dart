@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/theme/textStyles.dart';
 import '../../l10n/app_localizations.dart';
@@ -38,6 +39,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
   int _remaining = 0;
   int _elapsed = 0;
   bool _paused = false;
+  bool _finishing = false;
   Timer? _timer;
   VideoPlayerController? _video;
   String? _videoAsset;
@@ -65,8 +67,18 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _video?.dispose();
+    _keepAwake(false);
     super.dispose();
   }
+
+  /// Hands-free sessions: keep the screen on only while the player is showing.
+  void _keepAwake(bool on) {
+    // ignore: discarded_futures
+    (on ? WakelockPlus.enable() : WakelockPlus.disable()).catchError((_) {});
+  }
+
+  String _wayLabel(AppLocalizations l) =>
+      _move.needsStanding ? l.gmWithChair : _seated ? l.gmSeated : l.gmStanding;
 
   // ---------- player logic ----------
 
@@ -76,6 +88,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
       _step = 0;
       _elapsed = 0;
     });
+    _keepAwake(true);
     _enterStep();
   }
 
@@ -151,11 +164,18 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
   }
 
   Future<void> _finish() async {
+    // A second tap on Next (or the timer) must not finish twice and pop the hub too.
+    if (_finishing || _phase != _Phase.player) return;
+    _finishing = true;
     _timer?.cancel();
+    _keepAwake(false);
     await _video?.pause();
+    if (!mounted) return;
     // Apple HIG: discard sessions that end within seconds.
     if (_elapsed < 10) {
-      if (mounted) Navigator.of(context).pop();
+      final l = AppLocalizations.of(context)!;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(l.gmTooShort)));
+      Navigator.of(context).pop();
       return;
     }
     HapticFeedback.lightImpact();
@@ -267,7 +287,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
           ),
           title: _phase == _Phase.player
               ? Text(
-                  '${l.gmStepOf(_step + 1, _steps.length)} · ${_seated ? l.gmSeated : l.gmStanding}',
+                  '${l.gmStepOf(_step + 1, _steps.length)} · ${_wayLabel(l)}',
                   style: AppTextStyles.semiBold(locale),
                 )
               : null,
@@ -470,7 +490,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
                           child: SizedBox(
                             width: _video!.value.size.width,
                             height: _video!.value.size.height,
-                            child: VideoPlayer(_video!),
+                            child: Semantics(label: step.title(l), image: true, child: VideoPlayer(_video!)),
                           ),
                         )
                       : Container(
@@ -537,7 +557,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
                 iconSize: 28,
                 constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
                 onPressed: _step == 0 ? null : () => _goTo(_step - 1),
-                icon: const Icon(Icons.skip_previous_rounded),
+                icon: const Icon(Icons.arrow_back_rounded), // mirrors in RTL
               ),
               IconButton.filled(
                 tooltip: _paused ? l.resume : l.pause,
@@ -552,7 +572,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
                 iconSize: 28,
                 constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
                 onPressed: _next,
-                icon: const Icon(Icons.skip_next_rounded),
+                icon: const Icon(Icons.arrow_forward_rounded), // mirrors in RTL
               ),
             ],
           ),
@@ -587,7 +607,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
         const SizedBox(height: 6),
         Text(l.gmCalmMinute, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: GmColors.walnut)),
         const SizedBox(height: 4),
-        Text('${_move.name(l)} · ${_seated ? l.gmSeated : l.gmStanding}',
+        Text('${_move.name(l)} · ${_wayLabel(l)}',
             textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: GmColors.muted)),
         const SizedBox(height: 20),
         _moodCheck(

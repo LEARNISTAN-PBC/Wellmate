@@ -19,6 +19,8 @@ class ActivityLocalDataSource {
     await db.insert(
       'activities',
       activity.toMap(),
+      // Seeding and login restore can race on first launch; never fail on an existing id.
+      conflictAlgorithm: ConflictAlgorithm.ignore,
     );
   }
 

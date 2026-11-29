@@ -11,7 +11,8 @@ class GmColors {
   static const plum = Color(0xFF6E4A55);
   static const rose = Color(0xFFC17A82);
   static const rosewater = Color(0xFFEBD7D6);
-  static const terracotta = Color(0xFFA85A44);
+  /// Brand Terracotta #A85A44 is 4.35:1 on cotton; this shade passes 4.5:1 for text (5.0:1).
+  static const terracotta = Color(0xFF9A5240);
   static const saffron = Color(0xFFC8893A);
   static const saffronSoft = Color(0xFFF7ECDC);
   static const walnut = Color(0xFF2A211E);

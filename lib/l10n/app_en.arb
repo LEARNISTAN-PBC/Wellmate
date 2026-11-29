@@ -507,13 +507,13 @@
   "gmTwReadySeatedText": "Sit tall with your feet flat on the floor. Rest your hands on your thighs.",
   "gmTwReadyStandingText": "Stand tall with your feet hip-width apart. Place your hands on your hips.",
   "gmTwLeft": "Turn to your left",
-  "gmTwLeftText": "Breathe out and slowly turn your chest and head to the left. Hold gently, then come back to the middle. Repeat slowly.",
+  "gmTwLeftText": "Breathe out and slowly turn your chest and head to the left. Stay there for a moment, then come back to the middle. Repeat slowly.",
   "gmTwRight": "Turn to your right",
-  "gmTwRightText": "Now turn slowly to the right in the same way. Hold gently, then come back to the middle. Repeat slowly.",
+  "gmTwRightText": "Now turn slowly to the right in the same way. Stay there for a moment, then come back to the middle. Repeat slowly.",
   "gmTwCentre": "Back to the middle",
   "gmTwCentreText": "Face forward and rest. Take a few slow breaths.",
   "gmSitToStand": "Sit-to-Stand",
-  "gmSitToStandSummary": "Stronger legs",
+  "gmSitToStandSummary": "Leg strength for daily life",
   "gmSitToStandDesc": "Stand up from a chair and sit back down, slowly and with control. It may help keep your legs strong for daily life.",
   "gmSitToStandCaution": "Use a steady chair against a wall. Use your hands on the chair if you need to. Stand up slowly; if you feel dizzy, sit down and rest.",
   "gmSsReady": "Get ready",
@@ -521,5 +521,6 @@
   "gmSsStand": "Now stand up slowly",
   "gmSsStandText": "Push through your feet and stand up slowly. Pause, then sit back down with control. Repeat at your own pace until the timer ends.",
   "gmSsRest": "Sit and rest",
-  "gmSsRestText": "Stay seated and breathe slowly. Let your legs relax."
+  "gmSsRestText": "Stay seated and breathe slowly. Let your legs relax.",
+  "gmTooShort": "That was very short, so it was not saved."
 }

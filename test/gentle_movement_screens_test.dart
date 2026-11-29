@@ -57,4 +57,44 @@ void main() {
       await tester.pumpWidget(const SizedBox()); // dispose timers
     });
   }
+
+  testWidgets('rapid Next under 10 s closes only the session and logs nothing', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final move = gentleMoves.firstWhere((m) => m.key == 'shoulder_rolls');
+    // No ActivityProvider above: any attempt to save a log would throw and fail the test.
+    await tester.pumpWidget(_app(
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => GentleMovementSessionPage(move: move, level: SafetyLevel.clear),
+            )),
+            child: const Text('host'),
+          ),
+        ),
+      ),
+      'en',
+    ));
+    await tester.tap(find.text('host'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -4000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FilledButton).last); // Start
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final next = find.byIcon(Icons.arrow_forward_rounded);
+    for (var i = 0; i < 5; i++) {
+      if (next.evaluate().isEmpty) break;
+      await tester.tap(next, warnIfMissed: false); // extra taps hit the last step twice
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.text('host'), findsOneWidget); // host route survived
+    expect(find.byType(GentleMovementSessionPage), findsNothing);
+    expect(find.text('That was very short, so it was not saved.'), findsOneWidget);
+  });
 }
