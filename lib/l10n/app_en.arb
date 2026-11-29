@@ -522,5 +522,6 @@
   "gmSsStandText": "Push through your feet and stand up slowly. Pause, then sit back down with control. Repeat at your own pace until the timer ends.",
   "gmSsRest": "Sit and rest",
   "gmSsRestText": "Stay seated and breathe slowly. Let your legs relax.",
-  "gmTooShort": "That was very short, so it was not saved."
+  "gmTooShort": "That was very short, so it was not saved.",
+  "gmSavedNoteSeated": "Saved to today's activities. If anything felt uncomfortable, make the movement smaller next time."
 }

@@ -26,7 +26,7 @@ class _GentleMovementSafetyPageState extends State<GentleMovementSafetyPage> {
     final done = !_answers.contains(null);
     final level = done ? safetyLevelFor(_answers) : null;
 
-    return Scaffold(
+    return gmTheme(context, Scaffold(
       backgroundColor: GmColors.cotton,
       appBar: AppBar(
         backgroundColor: GmColors.cotton,
@@ -115,6 +115,6 @@ class _GentleMovementSafetyPageState extends State<GentleMovementSafetyPage> {
           ],
         ),
       ),
-    );
+    ));
   }
 }

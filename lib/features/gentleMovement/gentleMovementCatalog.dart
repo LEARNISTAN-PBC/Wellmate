@@ -66,6 +66,9 @@ class GentleMove {
 const _stand = 'assets/videos/gm-stand.mp4';
 const _reach = 'assets/videos/gm-reach.mp4';
 const _hips = 'assets/videos/gm-hips.mp4';
+const _sit = 'assets/videos/gm-sit.mp4';
+const _sitReach = 'assets/videos/gm-sit-reach.mp4';
+const _sitStand = 'assets/videos/gm-sit-stand.mp4';
 
 final List<GentleMove> gentleMoves = [
   GentleMove(
@@ -77,9 +80,9 @@ final List<GentleMove> gentleMoves = [
     caution: (l) => l.gmStandingTallCaution,
     minutes: (l) => l.gmMin1,
     seated: [
-      GentleStep(title: (l) => l.gmStSitTall, text: (l) => l.gmStSitTallText, seconds: 20),
-      GentleStep(title: (l) => l.gmStReach, text: (l) => l.gmStReachText, seconds: 20),
-      GentleStep(title: (l) => l.gmStRest, text: (l) => l.gmStRestText, seconds: 20),
+      GentleStep(title: (l) => l.gmStSitTall, text: (l) => l.gmStSitTallText, seconds: 20, video: _sit),
+      GentleStep(title: (l) => l.gmStReach, text: (l) => l.gmStReachText, seconds: 20, video: _sitReach),
+      GentleStep(title: (l) => l.gmStRest, text: (l) => l.gmStRestText, seconds: 20, video: _sit),
     ],
     standing: [
       GentleStep(title: (l) => l.gmStStandTall, text: (l) => l.gmStStandTallText, seconds: 20, video: _stand),
@@ -95,16 +98,16 @@ final List<GentleMove> gentleMoves = [
     description: (l) => l.gmShoulderRollsDesc,
     caution: (l) => l.gmShoulderRollsCaution,
     minutes: (l) => l.gmMin1,
-    // shortcut: no shoulder-roll clip yet, text card only; add a clip in the same art style.
+    // shortcut: no shoulder-roll clip yet, the still sitting/standing pose stands in; add a real clip in the same art style.
     seated: [
-      GentleStep(title: (l) => l.gmSrReady, text: (l) => l.gmSrReadyText, seconds: 15),
-      GentleStep(title: (l) => l.gmSrBack, text: (l) => l.gmSrBackText, seconds: 25),
-      GentleStep(title: (l) => l.gmSrForward, text: (l) => l.gmSrForwardText, seconds: 20),
+      GentleStep(title: (l) => l.gmSrReady, text: (l) => l.gmSrReadyText, seconds: 15, video: _sit),
+      GentleStep(title: (l) => l.gmSrBack, text: (l) => l.gmSrBackText, seconds: 25, video: _sit),
+      GentleStep(title: (l) => l.gmSrForward, text: (l) => l.gmSrForwardText, seconds: 20, video: _sit),
     ],
     standing: [
       GentleStep(title: (l) => l.gmSrReady, text: (l) => l.gmSrReadyText, seconds: 15, video: _stand),
-      GentleStep(title: (l) => l.gmSrBack, text: (l) => l.gmSrBackText, seconds: 25),
-      GentleStep(title: (l) => l.gmSrForward, text: (l) => l.gmSrForwardText, seconds: 20),
+      GentleStep(title: (l) => l.gmSrBack, text: (l) => l.gmSrBackText, seconds: 25, video: _stand),
+      GentleStep(title: (l) => l.gmSrForward, text: (l) => l.gmSrForwardText, seconds: 20, video: _stand),
     ],
   ),
   GentleMove(
@@ -116,15 +119,15 @@ final List<GentleMove> gentleMoves = [
     caution: (l) => l.gmTwistCaution,
     minutes: (l) => l.gmMin1to2,
     seated: [
-      GentleStep(title: (l) => l.gmTwReady, text: (l) => l.gmTwReadySeatedText, seconds: 15),
-      GentleStep(title: (l) => l.gmTwLeft, text: (l) => l.gmTwLeftText, seconds: 25),
-      GentleStep(title: (l) => l.gmTwRight, text: (l) => l.gmTwRightText, seconds: 25),
-      GentleStep(title: (l) => l.gmTwCentre, text: (l) => l.gmTwCentreText, seconds: 15),
+      GentleStep(title: (l) => l.gmTwReady, text: (l) => l.gmTwReadySeatedText, seconds: 15, video: _sit),
+      GentleStep(title: (l) => l.gmTwLeft, text: (l) => l.gmTwLeftText, seconds: 25, video: _sit),
+      GentleStep(title: (l) => l.gmTwRight, text: (l) => l.gmTwRightText, seconds: 25, video: _sit),
+      GentleStep(title: (l) => l.gmTwCentre, text: (l) => l.gmTwCentreText, seconds: 15, video: _sit),
     ],
     standing: [
       GentleStep(title: (l) => l.gmTwReady, text: (l) => l.gmTwReadyStandingText, seconds: 15, video: _hips),
-      GentleStep(title: (l) => l.gmTwLeft, text: (l) => l.gmTwLeftText, seconds: 25),
-      GentleStep(title: (l) => l.gmTwRight, text: (l) => l.gmTwRightText, seconds: 25),
+      GentleStep(title: (l) => l.gmTwLeft, text: (l) => l.gmTwLeftText, seconds: 25, video: _hips),
+      GentleStep(title: (l) => l.gmTwRight, text: (l) => l.gmTwRightText, seconds: 25, video: _hips),
       GentleStep(title: (l) => l.gmTwCentre, text: (l) => l.gmTwCentreText, seconds: 15, video: _hips),
     ],
   ),
@@ -138,9 +141,9 @@ final List<GentleMove> gentleMoves = [
     minutes: (l) => l.gmMin1to2,
     needsStanding: true,
     seated: [
-      GentleStep(title: (l) => l.gmSsReady, text: (l) => l.gmSsReadyText, seconds: 20),
-      GentleStep(title: (l) => l.gmSsStand, text: (l) => l.gmSsStandText, seconds: 45),
-      GentleStep(title: (l) => l.gmSsRest, text: (l) => l.gmSsRestText, seconds: 20),
+      GentleStep(title: (l) => l.gmSsReady, text: (l) => l.gmSsReadyText, seconds: 20, video: _sit),
+      GentleStep(title: (l) => l.gmSsStand, text: (l) => l.gmSsStandText, seconds: 45, video: _sitStand),
+      GentleStep(title: (l) => l.gmSsRest, text: (l) => l.gmSsRestText, seconds: 20, video: _sit),
     ],
   ),
 ];

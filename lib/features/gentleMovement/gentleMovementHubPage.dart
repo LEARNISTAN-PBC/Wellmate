@@ -56,7 +56,7 @@ class _GentleMovementHubPageState extends State<GentleMovementHubPage> {
     final locale = Localizations.localeOf(context);
     final suggestion = suggestionFor(DateTime.now());
 
-    return PopScope(
+    return gmTheme(context, PopScope(
       canPop: !_completed,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) Navigator.of(context).pop('activity completed');
@@ -108,7 +108,7 @@ class _GentleMovementHubPageState extends State<GentleMovementHubPage> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _banner(String text) => Container(

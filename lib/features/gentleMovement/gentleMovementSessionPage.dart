@@ -208,7 +208,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
       backgroundColor: GmColors.cotton,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => SafeArea(
+      builder: (ctx) => gmTheme(ctx, SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
           child: Column(
@@ -216,7 +216,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                l.gmPausedStep(_step + 1, _steps.length),
+                gmDigits(ctx, l.gmPausedStep(_step + 1, _steps.length)),
                 style: const TextStyle(fontSize: 13, color: GmColors.terracotta, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
@@ -244,7 +244,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
             ],
           ),
         ),
-      ),
+      )),
     );
     if (!mounted) return;
     switch (choice) {
@@ -264,7 +264,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context);
-    return PopScope(
+    return gmTheme(context, PopScope(
       canPop: _phase == _Phase.intro,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
@@ -287,7 +287,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
           ),
           title: _phase == _Phase.player
               ? Text(
-                  '${l.gmStepOf(_step + 1, _steps.length)} · ${_wayLabel(l)}',
+                  gmDigits(context, '${l.gmStepOf(_step + 1, _steps.length)} · ${_wayLabel(l)}'),
                   style: AppTextStyles.semiBold(locale),
                 )
               : null,
@@ -304,7 +304,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _intro(AppLocalizations l, Locale locale) {
@@ -321,7 +321,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
         Text(_move.name(l), style: AppTextStyles.semiBold(locale).copyWith(fontSize: 28)),
         const SizedBox(height: 6),
         Text(
-          '${_move.minutes(l)} · ${l.gmStepsCount(steps.length)} · ${l.gmChair}',
+          gmDigits(context, '${_move.minutes(l)} · ${l.gmStepsCount(steps.length)} · ${l.gmChair}'),
           style: const TextStyle(fontSize: 14, color: GmColors.muted),
         ),
         const SizedBox(height: 12),
@@ -465,7 +465,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             children: [
               Semantics(
-                label: l.gmStepOf(_step + 1, _steps.length),
+                label: gmDigits(context, l.gmStepOf(_step + 1, _steps.length)),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -523,7 +523,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
                           backgroundColor: GmColors.rosewater,
                           color: GmColors.plum,
                         ),
-                        Text('$m:$s',
+                        Text(gmDigits(context, '$m:$s'),
                             textDirection: TextDirection.ltr,
                             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: GmColors.walnut)),
                       ],
@@ -628,7 +628,7 @@ class _GentleMovementSessionPageState extends State<GentleMovementSessionPage>
           ),
         ],
         const SizedBox(height: 14),
-        Text(l.gmSavedNote, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, height: 1.6, color: GmColors.muted)),
+        Text(_seated ? l.gmSavedNoteSeated : l.gmSavedNote, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, height: 1.6, color: GmColors.muted)),
         const SizedBox(height: 20),
         GmButton(label: l.gmDone, onPressed: () => _close('done')),
         const SizedBox(height: 10),

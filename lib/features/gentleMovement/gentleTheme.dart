@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/theme/appFonts.dart';
 import 'gentleMovementCatalog.dart';
 
 /// Brand book tokens used by Gentle Movement (the app-wide theme still uses older values).
@@ -25,6 +26,25 @@ class GmMotion {
   static const breath = Duration(seconds: 4);
   static const seed = Duration(milliseconds: 2400);
 }
+
+bool _isRtl(BuildContext context) =>
+    const {'fa', 'ps'}.contains(Localizations.localeOf(context).languageCode);
+
+/// App fonts (Yaldevi / Vazirmatn) for every text in the feature, buttons and chips included.
+/// shortcut: local to Gentle Movement; drop once the app-wide theme moves to the brand fonts.
+Widget gmTheme(BuildContext context, Widget child) {
+  final theme = Theme.of(context);
+  final font = _isRtl(context) ? AppFonts.dari : AppFonts.english;
+  return Theme(
+    data: theme.copyWith(textTheme: theme.textTheme.apply(fontFamily: font)),
+    child: DefaultTextStyle.merge(style: TextStyle(fontFamily: font), child: child),
+  );
+}
+
+/// Persian digits (۰-۹) in Dari and Pashto.
+String gmDigits(BuildContext context, String s) => _isRtl(context)
+    ? s.replaceAllMapped(RegExp('[0-9]'), (m) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(m[0]!)])
+    : s;
 
 const _safetyKey = 'gm_safety_level';
 
