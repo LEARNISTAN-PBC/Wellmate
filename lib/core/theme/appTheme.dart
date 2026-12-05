@@ -26,6 +26,27 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
 
       canvasColor: AppColors.background,
+
+      // Brand dialogs (warm cotton, plum actions) instead of Material's default purple.
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.background,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 22,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+        contentTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 16,
+          height: 1.4,
+          color: AppColors.textPrimary,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: AppColors.appGreen),
+      ),
     );
   }
 }
