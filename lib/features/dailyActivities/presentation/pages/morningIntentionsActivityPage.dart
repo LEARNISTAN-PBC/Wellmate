@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -32,6 +34,22 @@ class MorningIntentionsActivityPageState extends State<MorningIntentionsActivity
     _focusController.addListener(() => setState(() {}));
     _mindfulController.addListener(() => setState(() {}));
     _careController.addListener(() => setState(() {}));
+    _loadToday();
+  }
+
+  Future<void> _loadToday() async {
+    final value =
+        await context.read<ActivityProvider>().getTodayLogValue(6);
+    // Don't clobber anything typed before the load finished.
+    if (value == null || !mounted || _focusFilled || _mindfulFilled || _careFilled) return;
+    try {
+      final map = jsonDecode(value) as Map<String, dynamic>;
+      _focusController.text = map['focus'] as String? ?? '';
+      _mindfulController.text = map['mindful'] as String? ?? '';
+      _careController.text = map['care'] as String? ?? '';
+    } catch (_) {
+      // Old entries were built without escaping and may not parse.
+    }
   }
 
   @override
@@ -49,9 +67,11 @@ class MorningIntentionsActivityPageState extends State<MorningIntentionsActivity
 
     context.read<ActivityProvider>().saveActivityLog(
       activityId: 6,
-      value:
-      '{"focus":"${_focusController.text}","mindful":"${_mindfulController.text}",'
-          '"care":"${_careController.text}"}',
+      value: jsonEncode({
+        'focus': _focusController.text.trim(),
+        'mindful': _mindfulController.text.trim(),
+        'care': _careController.text.trim(),
+      }),
     );
 
     context.pop("activity completed");
@@ -78,7 +98,7 @@ class MorningIntentionsActivityPageState extends State<MorningIntentionsActivity
           style: AppTextStyles.semiBold(locale).copyWith(
             fontSize: 13 * scale,
             fontWeight: FontWeight.normal,
-            color: Colors.grey,
+            color: const Color(0xFF6B5F5D),
           ),
         ),
         const SizedBox(height: 10),
@@ -102,7 +122,7 @@ class MorningIntentionsActivityPageState extends State<MorningIntentionsActivity
               hintStyle: AppTextStyles.semiBold(locale).copyWith(
                 fontSize: 14 * scale,
                 fontWeight: FontWeight.normal,
-                color: Colors.grey.withOpacity(0.7),
+                color: const Color(0xFF8A7F7C),
               ),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 14,
@@ -172,7 +192,7 @@ class MorningIntentionsActivityPageState extends State<MorningIntentionsActivity
                       style: AppTextStyles.semiBold(locale).copyWith(
                         fontSize: 15 * scale,
                         fontWeight: FontWeight.normal,
-                        color: Colors.grey,
+                        color: const Color(0xFF6B5F5D),
                       ),
                     ),
                     SizedBox(height: mq.size.height * 0.03),

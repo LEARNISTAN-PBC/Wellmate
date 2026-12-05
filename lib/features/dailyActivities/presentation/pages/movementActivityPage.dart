@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:wellmate/core/theme/colors.dart';
 import '../../../../core/theme/textStyles.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../gentleMovement/gentleTheme.dart';
 import '../providers/activityProvider.dart';
 import 'dart:io';
 
@@ -29,6 +30,7 @@ class _MovementActivityPageState extends State<MovementActivityPage> {
   Timer? _timer;
   int _remainingSeconds = 15 * 60;
   bool _isRunning = false;
+  bool _completed = false;
 
   StreamSubscription<StepCount>? _stepSubscription;
   int? _baselineSteps;
@@ -68,19 +70,10 @@ class _MovementActivityPageState extends State<MovementActivityPage> {
 
     final status = await permission.request();
 
-    if (!status.isGranted) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(loc.walkingAskPermissionMessage)),
-        );
-      }
-      return;
-    }
+    if (!mounted) return;
 
     if(!status.isGranted) {
-      if (!mounted) return;
-
-      if(!status.isPermanentlyDenied || status.isRestricted) {
+      if(status.isPermanentlyDenied || status.isRestricted) {
         _showPermissionSettingsDialog();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -102,24 +95,21 @@ class _MovementActivityPageState extends State<MovementActivityPage> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Motion Permission Required'),
-          content: const Text(
-            'Please allow Motion & Fitness access in Settings so WellMate '
-                'can count your steps.',
-          ),
+          title: Text(loc.mvPermissionTitle),
+          content: Text(loc.mvPermissionMessage),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop();
               },
-              child: const Text('Cancel'),
+              child: Text(loc.mvCancel),
             ),
             TextButton(
               onPressed: () async {
                 Navigator.of(dialogContext).pop();
                 await openAppSettings();
               },
-              child: const Text('Open Settings'),
+              child: Text(loc.mvOpenSettings),
             ),
           ],
         );
@@ -174,27 +164,14 @@ class _MovementActivityPageState extends State<MovementActivityPage> {
         } else {
           setState(() {
             _remainingSeconds--;
+            if (_sessionSteps > _lastCheckedSteps) {
+              _activeSeconds++;
+            }
+            _lastCheckedSteps = _sessionSteps;
           });
         }
       },
     );
-
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_remainingSeconds <= 1) {
-        timer.cancel();
-        _showSessionFinishedDialog();
-      } else {
-        setState(() {
-          _remainingSeconds--;
-          if (_sessionSteps > _lastCheckedSteps) {
-            _activeSeconds++;
-          }
-          _lastCheckedSteps = _sessionSteps;
-        });
-      }
-    });
-
-    setState(() => _isRunning = true);
   }
 
   void _pauseSession() {
@@ -218,12 +195,20 @@ class _MovementActivityPageState extends State<MovementActivityPage> {
   }
 
   void _showSessionFinishedDialog() {
-    if (!mounted) return;
+    if (!mounted || _completed) return;
+
+    // Save once, as soon as the session finishes, so any exit route counts it.
+    _completed = true;
+    context.read<ActivityProvider>().saveActivityLog(
+      activityId: 2,
+      value:
+      '{"distance":${_distanceKm.toStringAsFixed(2)}, "calories":${_caloriesBurned.toStringAsFixed(0)}}',
+    );
 
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
           title: Text(loc.hydrationPopupTitle),
           content: Text(
@@ -232,14 +217,8 @@ class _MovementActivityPageState extends State<MovementActivityPage> {
           actions: [
             TextButton(
               onPressed: () {
-                context.read<ActivityProvider>().saveActivityLog(
-                  activityId: 2,
-                  value:
-                  '{"distance":${_distanceKm.toStringAsFixed(2)}, "calories":${_caloriesBurned.toStringAsFixed(0)}}',
-                );
-                Navigator.of(context).pop();
-                _stopSession();
-                context.pop("activity completed");
+                Navigator.of(dialogContext).pop();
+                if (mounted) context.pop("activity completed");
               },
               child: Text(loc.dialogActionButtonTitle),
             ),
@@ -363,14 +342,15 @@ class _MovementActivityPageState extends State<MovementActivityPage> {
   String get _formattedTime {
     final m = (_remainingSeconds ~/ 60).toString().padLeft(2, '0');
     final s = (_remainingSeconds % 60).toString().padLeft(2, '0');
-    return '$m:$s';
+    return gmDigits(context, '$m:$s');
   }
 
   String get _formattedPace {
     if (_paceMinPerKm == 0) return '--';
     final m = _paceMinPerKm.floor();
     final s = ((_paceMinPerKm - m) * 60).round().toString().padLeft(2, '0');
-    return "$m'$s\" /km";
+    return gmDigits(
+        context, "$m'$s\" /${loc.mvKm}");
   }
 
   @override
@@ -387,7 +367,12 @@ class _MovementActivityPageState extends State<MovementActivityPage> {
 
     final canChangeDuration = !_isRunning && _elapsedSeconds == 0;
 
-    return Scaffold(
+    return PopScope(
+      canPop: !_completed,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.pop("activity completed");
+      },
+      child: Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
@@ -398,7 +383,7 @@ class _MovementActivityPageState extends State<MovementActivityPage> {
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
+          onPressed: () => context.pop(_completed ? "activity completed" : null),
         ),
       ),
       body: Padding(
@@ -408,7 +393,7 @@ class _MovementActivityPageState extends State<MovementActivityPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '${_distanceKm.toStringAsFixed(2)} km',
+              gmDigits(context, '${_distanceKm.toStringAsFixed(2)} ${loc.mvKm}'),
               textAlign: TextAlign.center,
               style: AppTextStyles.semiBold(locale).copyWith(fontSize: 64),
             ),
@@ -451,7 +436,8 @@ class _MovementActivityPageState extends State<MovementActivityPage> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        '${loc.walkingDurationLbl} $_selectedMinutes ${loc.minute}',
+                        gmDigits(context,
+                            '${loc.walkingDurationLbl} $_selectedMinutes ${loc.minute}'),
                         style: TextStyle(
                           color: canChangeDuration
                               ? AppColors.primary
@@ -485,7 +471,9 @@ class _MovementActivityPageState extends State<MovementActivityPage> {
                   ),
                   _StatTile(
                     label: loc.walkingCalories,
-                    value: '${_caloriesBurned.toStringAsFixed(0)} kcal',
+                    value: gmDigits(
+                        context,
+                        '${_caloriesBurned.toStringAsFixed(0)} ${loc.mvKcal}'),
                   ),
                 ],
               ),
@@ -541,6 +529,7 @@ class _MovementActivityPageState extends State<MovementActivityPage> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

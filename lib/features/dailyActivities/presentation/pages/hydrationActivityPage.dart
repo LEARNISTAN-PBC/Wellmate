@@ -5,6 +5,7 @@ import 'package:wellmate/core/theme/colors.dart';
 import 'package:wellmate/core/theme/textStyles.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../gentleMovement/gentleTheme.dart';
 import '../providers/activityProvider.dart';
 
 class HydrationActivityPage extends StatefulWidget {
@@ -47,9 +48,10 @@ class _HydrationActivityPageState extends State<HydrationActivityPage>
     );
 
     Future.microtask(() async {
+      if (!mounted) return;
       final provider = context.read<ActivityProvider>();
       await provider.loadTodayHydrationGlasses();
-      print(provider.hydrationGlasses);
+      if (!mounted) return;
       setState(() {
         currentGlasses = provider.hydrationGlasses;
       });
@@ -77,8 +79,10 @@ class _HydrationActivityPageState extends State<HydrationActivityPage>
 
     if (currentGlasses == maxGlasses) {
       Future.delayed(const Duration(milliseconds: 800), () {
+        if (!mounted) return;
         showDialog(
           context: context,
+          barrierDismissible: false,
           builder: (_) => AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
@@ -104,7 +108,15 @@ class _HydrationActivityPageState extends State<HydrationActivityPage>
     setState(() {
       currentGlasses = 0;
     });
+    context.read<ActivityProvider>().saveActivityLog(
+      activityId: 3,
+      value: '{"glasses":0}',
+    );
   }
+
+  // Leaving with the goal reached counts as done, even if the dialog was skipped.
+  void _exit() =>
+      context.pop(currentGlasses >= maxGlasses ? "activity completed" : null);
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +129,7 @@ class _HydrationActivityPageState extends State<HydrationActivityPage>
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        context.pop(currentGlasses);
+        _exit();
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
@@ -126,7 +138,7 @@ class _HydrationActivityPageState extends State<HydrationActivityPage>
           backgroundColor: Colors.transparent,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: Colors.black87),
-            onPressed: () => context.pop(currentGlasses),
+            onPressed: _exit,
           ),
           title: Text(
             loc.activity_hydration,
@@ -175,7 +187,8 @@ class _HydrationActivityPageState extends State<HydrationActivityPage>
                         ),
                       ),
                       child: Text(
-                        "$currentGlasses / $maxGlasses ${loc.glassesTxt}",
+                        gmDigits(context,
+            "$currentGlasses / $maxGlasses ${loc.glassesTxt}"),
                         style: AppTextStyles.semiBold(locale).copyWith(
                           fontSize: 15 * scale,
                           color: AppColors.primary,

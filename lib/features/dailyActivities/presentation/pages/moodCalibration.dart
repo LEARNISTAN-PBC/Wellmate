@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -22,6 +24,8 @@ class _MoodCalibrationState extends State<MoodCalibration> {
   Arousal? _arousal;
   final TextEditingController _noteController = TextEditingController();
   late final loc = AppLocalizations.of(context)!;
+  // Once logged, leaving by any route counts as done.
+  bool _logged = false;
 
   bool get _canLog => _valence != null && _arousal != null;
 
@@ -65,13 +69,18 @@ class _MoodCalibrationState extends State<MoodCalibration> {
 
     context.read<ActivityProvider>().saveActivityLog(
       activityId: 5,
-      value:
-      '{"valence":"${_valence!.name}","arousal":"${_arousal!.name}",'
-          '"feeling":"${feeling.primary}","note":"${note.replaceAll('"', "'")}"}',
+      value: jsonEncode({
+        'valence': _valence!.name,
+        'arousal': _arousal!.name,
+        'feeling': feeling.primary,
+        'note': note,
+      }),
     );
+    setState(() => _logged = true);
 
     await showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: Text(loc.moodCalibrationDialogTitle),
         content: Text(loc.moodCalibrationDialogMessage),
@@ -99,14 +108,19 @@ class _MoodCalibrationState extends State<MoodCalibration> {
     final locale = Localizations.localeOf(context);
     final loc = AppLocalizations.of(context)!;
 
-    return Scaffold(
+    return PopScope(
+      canPop: !_logged,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.pop('activity completed');
+      },
+      child: Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
+          onPressed: () => context.pop(_logged ? 'activity completed' : null),
         ),
         title: Text(
           loc.moodCalibrationTitle,
@@ -173,13 +187,13 @@ class _MoodCalibrationState extends State<MoodCalibration> {
               // ---- Note ----
               Text(
                 loc.moodCalibrationAddNote,
-                style: TextStyle(fontSize: 15, color: Colors.grey.shade400),
+                style: TextStyle(fontSize: 15, color: const Color(0xFF6B5F5D)),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _noteController,
                 maxLines: 3,
-                style: TextStyle(color: AppColors.appGray),
+                style: const TextStyle(color: AppColors.textPrimary),
                 decoration: InputDecoration(
                   hintText: loc.moodCalibrationNoteHint,
                   hintStyle: TextStyle(color: Colors.grey.shade600),
@@ -231,6 +245,7 @@ class _MoodCalibrationState extends State<MoodCalibration> {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -243,7 +258,8 @@ class _QuestionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: AppTextStyles.title.copyWith(color: AppColors.darkLabel)
+      style: AppTextStyles.semiBold(Localizations.localeOf(context))
+          .copyWith(fontSize: AppTextStyles.title.fontSize, color: AppColors.darkLabel)
     );
   }
 }
@@ -319,7 +335,7 @@ class _OptionPill extends StatelessWidget {
             style: TextStyle(
               fontSize: 15,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? AppColors.primary : Colors.grey.shade400,
+              color: selected ? AppColors.primary : const Color(0xFF6B5F5D),
             ),
           ),
         ),
@@ -355,9 +371,8 @@ class _FeelingCard extends StatelessWidget {
             loc.moodCalibrationFeelingMessage,
             style: TextStyle(
               fontSize: 12,
-              letterSpacing: 1.2,
               fontWeight: FontWeight.w600,
-              color: Colors.grey.shade500,
+              color: const Color(0xFF6B5F5D),
             ),
           ),
           const SizedBox(height: 10),
@@ -365,7 +380,7 @@ class _FeelingCard extends StatelessWidget {
             hasFeeling ? feeling!.primary : loc.moodCalibrationSelectLbl,
             style: AppTextStyles.semiBold(locale).copyWith(
               fontSize: 22,
-              color: hasFeeling ? AppColors.primary : Colors.grey.shade500,
+              color: hasFeeling ? AppColors.primary : const Color(0xFF6B5F5D),
             ),
           ),
           const SizedBox(height: 6),
@@ -373,7 +388,7 @@ class _FeelingCard extends StatelessWidget {
             hasFeeling
                 ? feeling!.related
                 : loc.moodCalibrationPickMoodLbl,
-            style: TextStyle(fontSize: 15, color: Colors.grey.shade400),
+            style: TextStyle(fontSize: 15, color: const Color(0xFF6B5F5D)),
           ),
         ],
       ),

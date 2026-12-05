@@ -8,6 +8,7 @@ import 'package:wellmate/core/theme/colors.dart';
 
 import '../../../../core/theme/textStyles.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../gentleMovement/gentleTheme.dart';
 import '../providers/activityProvider.dart';
 
 class StretchActivityPage extends StatefulWidget {
@@ -19,7 +20,7 @@ class StretchActivityPage extends StatefulWidget {
 
 class _StretchActivityPageState extends State<StretchActivityPage>
     with WidgetsBindingObserver {
-  static const int _secondsPerStep = 60;
+  static const int _secondsPerStep = 75;
 
   final List<_StretchStep> _steps = [
     _StretchStep(
@@ -398,8 +399,11 @@ class _StretchActivityPageState extends State<StretchActivityPage>
             children: [
               Expanded(
                 child: Text(
-                  '${loc.step} ${_currentStepIndex + 1} '
-                      '${loc.appOf} ${_steps.length}',
+                  gmDigits(
+                    context,
+                    '${loc.step} ${_currentStepIndex + 1} '
+                    '${loc.appOf} ${_steps.length}',
+                  ),
                   style: AppTextStyles.semiBold(locale).copyWith(
                     fontSize: 16,
                   ),
@@ -427,7 +431,7 @@ class _StretchActivityPageState extends State<StretchActivityPage>
                     ),
                     const SizedBox(width: 7),
                     Text(
-                      _formattedTime,
+                      gmDigits(context, _formattedTime),
                       style: AppTextStyles.semiBold(locale).copyWith(
                         fontSize: 16,
                       ),
@@ -456,8 +460,8 @@ class _StretchActivityPageState extends State<StretchActivityPage>
 
               return Expanded(
                 child: Container(
-                  margin: EdgeInsets.only(
-                    right: index == _steps.length - 1 ? 0 : 7,
+                  margin: EdgeInsetsDirectional.only(
+                    end: index == _steps.length - 1 ? 0 : 7,
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(20),

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import 'package:wellmate/core/theme/colors.dart';
 import 'package:wellmate/core/theme/textStyles.dart';
 import 'package:wellmate/core/widgets/ButtonCom.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../gentleMovement/gentleTheme.dart';
 import '../providers/activityProvider.dart';
 
 class EveningCloseActivityPage extends StatefulWidget {
@@ -83,9 +86,16 @@ class _EveningCloseActivityPageState extends State<EveningCloseActivityPage> {
 
     context.read<ActivityProvider>().saveActivityLog(
       activityId: 7,
-      value:
-      '{"win1":"${_win1Controller.text}","win2":"${_win2Controller.text}",'
-          '"win3":"${_win3Controller.text}","challenge":"${_challengeController.text}","lesson":"${_lessonController.text}","rating":"${_ratingValue}","received":"${_received}"}',
+      value: jsonEncode({
+        'win1': _win1Controller.text,
+        'win2': _win2Controller.text,
+        'win3': _win3Controller.text,
+        'challenge': _challengeController.text,
+        'lesson': _lessonController.text,
+        // Kept as strings, matching the format already stored.
+        'rating': '$_ratingValue',
+        'received': '$_received',
+      }),
     );
 
     context.pop("activity completed");
@@ -107,7 +117,7 @@ class _EveningCloseActivityPageState extends State<EveningCloseActivityPage> {
         final isActiveOrDone = index <= _currentStep;
         return Expanded(
           child: Padding(
-            padding: EdgeInsets.only(right: index == _stepCount - 1 ? 0 : 6),
+            padding: EdgeInsetsDirectional.only(end: index == _stepCount - 1 ? 0 : 6),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 250),
               height: 6,
@@ -327,7 +337,7 @@ class _EveningCloseActivityPageState extends State<EveningCloseActivityPage> {
                   ),
                   alignment: Alignment.center,
                   child: Text(
-                    '$value',
+                    gmDigits(context, '$value'),
                     style: AppTextStyles.semiBold(locale).copyWith(
                       fontSize: 14 * scale,
                       color: isSelected ? Colors.white : AppColors.primary,
@@ -448,7 +458,13 @@ class _EveningCloseActivityPageState extends State<EveningCloseActivityPage> {
 
     final bool isLastStep = _currentStep == _stepCount - 1;
 
-    return Scaffold(
+    return PopScope(
+      // System back steps back like the app-bar arrow; leaves on step 1.
+      canPop: _currentStep == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _goBack();
+      },
+      child: Scaffold(
       backgroundColor: AppColors.background,
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
@@ -514,6 +530,7 @@ class _EveningCloseActivityPageState extends State<EveningCloseActivityPage> {
           ],
         ),
       ),
+    ),
     );
   }
 }

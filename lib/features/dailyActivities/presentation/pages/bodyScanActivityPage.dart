@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:wellmate/core/theme/colors.dart';
 import 'package:wellmate/core/theme/textStyles.dart';
 import 'package:wellmate/core/widgets/ButtonCom.dart';
+import '../../../../features/gentleMovement/gentleTheme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/activityProvider.dart';
 
@@ -38,6 +39,7 @@ class _BodyScanActivityPageState extends State<BodyScanActivityPage>
   static const double _assetAspect = _assetWidth / _assetHeight;
 
   var firstPerformDone = false;
+  final Set<_BodyPartId> _doneIds = {};
 
   _BodyPartId? _selectedId;
   bool _showAction = false;
@@ -149,13 +151,15 @@ class _BodyScanActivityPageState extends State<BodyScanActivityPage>
 
   void _onGotIt() {
     setState(() {
+      if (_selectedId != null) _doneIds.add(_selectedId!);
       _selectedId = null;
       _showAction = false;
     });
 
-    if(!firstPerformDone) {
+    // Done only after every body region has been scanned.
+    if (!firstPerformDone && _doneIds.length == _bodyParts.length) {
       context.read<ActivityProvider>().saveActivityLog(
-        activityId: 5,
+        activityId: 4,
         value: '',
       );
 
@@ -174,7 +178,12 @@ class _BodyScanActivityPageState extends State<BodyScanActivityPage>
     final loc = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context);
 
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.pop(firstPerformDone ? "activity completed" : null);
+      },
+      child: Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         centerTitle: true,
@@ -182,9 +191,7 @@ class _BodyScanActivityPageState extends State<BodyScanActivityPage>
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black87),
-          onPressed: () {
-            firstPerformDone ? context.pop("activity completed") : context.pop("");
-          },
+          onPressed: () => Navigator.maybePop(context),
         ),
         title: Text(
           loc.bodyScanActivity,
@@ -208,7 +215,15 @@ class _BodyScanActivityPageState extends State<BodyScanActivityPage>
                     style: AppTextStyles.semiBold(locale).copyWith(
                       fontSize: width * 0.04,
                       fontWeight: FontWeight.normal,
-                      color: Colors.grey,
+                      color: const Color(0xFF6B5F5D),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    gmDigits(context, loc.bsProgress(_doneIds.length, _bodyParts.length)),
+                    style: AppTextStyles.semiBold(locale).copyWith(
+                      fontSize: width * 0.038,
+                      color: const Color(0xFF6E4A55),
                     ),
                   ),
                   SizedBox(height: height * 0.02),
@@ -244,18 +259,19 @@ class _BodyScanActivityPageState extends State<BodyScanActivityPage>
                                 ),
                                 for (final part in _bodyParts)
                                   Positioned(
-                                    left: part.xFrac * targetW - 18,
-                                    top: part.yFrac * targetH - 18,
+                                    left: part.xFrac * targetW - 24,
+                                    top: part.yFrac * targetH - 24,
                                     child: GestureDetector(
                                       onTap: () => _select(part),
                                       behavior: HitTestBehavior.opaque,
                                       child: SizedBox(
-                                        width: 36,
-                                        height: 36,
+                                        width: 48,
+                                        height: 48,
                                         child: AnimatedBuilder(
                                           animation: _pulseController,
                                           builder: (context, _) {
                                             final isSelected = _selectedId == part.id;
+                                            final isDone = _doneIds.contains(part.id);
                                             final pulse = isSelected
                                                 ? (0.85 + _pulseController.value * 0.3)
                                                 : 1.0;
@@ -276,12 +292,18 @@ class _BodyScanActivityPageState extends State<BodyScanActivityPage>
                                                     ),
                                                   ),
                                                 Container(
-                                                  width: isSelected ? 20 : 14,
-                                                  height: isSelected ? 20 : 14,
+                                                  width: isSelected ? 20 : (isDone ? 20 : 14),
+                                                  height: isSelected ? 20 : (isDone ? 20 : 14),
+                                                  child: isDone
+                                                      ? const Icon(Icons.check, size: 14, color: Colors.white)
+                                                      : null,
                                                   decoration: BoxDecoration(
                                                     shape: BoxShape.circle,
-                                                    color: isSelected ? AppColors.primary : Colors.white,
-                                                    border: Border.all(color: AppColors.primary, width: 2),
+                                                    color: isSelected
+                                                        ? AppColors.primary
+                                                        // Saffron, not plum: done dots must stand out on the plum body.
+                                                        : (isDone ? const Color(0xFFC8893A) : Colors.white),
+                                                    border: Border.all(color: isDone && !isSelected ? Colors.white : AppColors.primary, width: 2),
                                                     boxShadow: [
                                                       BoxShadow(
                                                         color: Colors.black.withOpacity(0.15),
@@ -400,6 +422,7 @@ class _BodyScanActivityPageState extends State<BodyScanActivityPage>
           },
         ),
       ),
+    ),
     );
   }
 }

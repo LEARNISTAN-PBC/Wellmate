@@ -11,6 +11,7 @@ import 'package:wellmate/core/widgets/ButtonCom.dart';
 
 import '../../../../core/theme/textStyles.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../gentleMovement/gentleTheme.dart';
 import '../providers/activityProvider.dart';
 
 class BreathingActivityPage extends StatefulWidget {
@@ -129,6 +130,13 @@ class _BreathingActivityPageState extends State<BreathingActivityPage>
         // Stop the audio when the session finishes.
         unawaited(_audioPlayer.stop());
 
+        // Save once here so any exit afterwards counts as done.
+        context.read<ActivityProvider>().saveActivityLog(
+          activityId: 1,
+          value: '',
+        );
+        setState(() {});
+
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
             _showCompletionDialog();
@@ -209,11 +217,6 @@ class _BreathingActivityPageState extends State<BreathingActivityPage>
           actions: [
             TextButton(
               onPressed: () {
-                context.read<ActivityProvider>().saveActivityLog(
-                  activityId: 1,
-                  value: '',
-                );
-
                 Navigator.of(dialogContext).pop();
 
                 if (mounted) {
@@ -302,7 +305,12 @@ class _BreathingActivityPageState extends State<BreathingActivityPage>
     final loc = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context);
 
-    return Scaffold(
+    return PopScope(
+      canPop: !_isSessionComplete,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.pop('activity completed');
+      },
+      child: Scaffold(
       backgroundColor: const Color(0xFFF5EFE3),
       extendBodyBehindAppBar: true,
 
@@ -318,7 +326,9 @@ class _BreathingActivityPageState extends State<BreathingActivityPage>
             Icons.arrow_back,
             color: Color(0xFF6E4A55),
           ),
-          onPressed: () => context.pop(),
+          onPressed: () => context.pop(
+            _isSessionComplete ? 'activity completed' : null,
+          ),
         ),
 
         title: Text(
@@ -331,7 +341,7 @@ class _BreathingActivityPageState extends State<BreathingActivityPage>
 
         actions: [
           IconButton(
-            tooltip: _isMuted ? 'Unmute audio' : 'Mute audio',
+            tooltip: _isMuted ? loc.brUnmute : loc.brMute,
             onPressed: _toggleMute,
             icon: Icon(
               _isMuted
@@ -425,7 +435,7 @@ class _BreathingActivityPageState extends State<BreathingActivityPage>
                               },
                               child: _activityStarted
                                   ? Text(
-                                _formatTime(_remainingSeconds),
+                                gmDigits(context, _formatTime(_remainingSeconds)),
                                 key: const ValueKey('timer'),
                                 style: AppTextStyles
                                     .semiBold(locale)
@@ -523,6 +533,7 @@ class _BreathingActivityPageState extends State<BreathingActivityPage>
           ),
         ],
       ),
+    ),
     );
   }
 

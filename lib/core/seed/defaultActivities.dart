@@ -28,7 +28,7 @@ final List<Activity> defaultActivities = [
   Activity(
     id: 4,
     title: "activity_body_scan",
-    duration: "5",
+    duration: "3",
     iconPath: "body",
     route: '/body-scan',
     isActive: true
