@@ -1,4 +1,4 @@
-import java.io.FileInputStream
+﻿import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
@@ -37,7 +37,7 @@ dependencies {
 
 android {
     namespace = "com.learnistan.wellmate"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // androidx.core 1.19 needs 37; flutter default is 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
